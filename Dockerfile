@@ -1,19 +1,5 @@
-FROM node:18-alpine
+FROM n8nio/n8n:2.49.8
 
-ARG N8N_VERSION=1.56.1
-
-RUN apk add --update graphicsmagick tzdata
-
-USER root
-
-RUN apk --update add --virtual build-dependencies python3 build-base && \
-    npm_config_user=root npm install --location=global n8n@${N8N_VERSION} && \
-    apk del build-dependencies
-
-WORKDIR /data
-
-EXPOSE $PORT
-
-ENV N8N_USER_ID=root
-
-CMD export N8N_PORT=$PORT && n8n start
+# Use Railway's assigned port when available, and retain the upstream startup script.
+ENTRYPOINT ["tini", "--"]
+CMD ["/bin/sh", "-c", "export N8N_PORT=${PORT:-${N8N_PORT:-5678}}; exec /docker-entrypoint.sh start"]
